@@ -1,39 +1,11 @@
-add_library(point_detection STATIC)
-
-# Conditionally select implementation based on CUDA support
-if(WITH_CUDA)
-    set(EXAMPLE_IMPL src/example.cu)
-    set(CUDA_DEPS CUDA::cudart)
-else()
-    set(EXAMPLE_IMPL src/example.cpp)
-    set(CUDA_DEPS "")
-endif()
-
-target_sources(
-    point_detection
-    PRIVATE
-        ${EXAMPLE_IMPL}
-    PUBLIC
-        include/point_detection/example.hpp
-)
-
-if(WITH_CUDA)
-    set_target_properties(point_detection PROPERTIES
-        CUDA_SEPARABLE_COMPILATION ON
-        POSITION_INDEPENDENT_CODE ON
-    )
-endif()
-
-target_include_directories(
-    point_detection
-    PUBLIC
-        include
-)
-
-target_link_libraries(
-    point_detection
-    PRIVATE
-        ${CUDA_DEPS}
+# Using the add_cuda_cpu_library macro
+add_cuda_cpu_library(
+    TARGET point_detection
+    CUDA_SOURCES src/example.cu
+    CPU_SOURCES src/example.cpp
+    PUBLIC_HEADERS include/point_detection/example.hpp
+    INCLUDE_DIRS include
+    LIBRARY_TYPE STATIC
 )
 
 
