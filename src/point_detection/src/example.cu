@@ -10,9 +10,16 @@ void add_kernel(const float* x, float* y, int n) {
   }
 }
 
-void add_arr(int n, float* x, float* y) {
+// Low-level CUDA implementation: operates on GPU pointers only
+void add_arr_impl(int n, float* d_x, float* d_y) {
+  // Assumes d_x and d_y are already on GPU
+  add_kernel<<<1, 1>>>(d_x, d_y, n);
+  cudaDeviceSynchronize();
+}
 
-  float  *d_x, *d_y;
+// High-level API: handles all memory management
+void add_arr(int n, float* x, float* y) {
+  float *d_x, *d_y;
 
   // Allocate GPU memory
   cudaMalloc(&d_x, n * sizeof(float));
@@ -22,11 +29,8 @@ void add_arr(int n, float* x, float* y) {
   cudaMemcpy(d_x, x, n * sizeof(float), cudaMemcpyHostToDevice);
   cudaMemcpy(d_y, y, n * sizeof(float), cudaMemcpyHostToDevice);
 
-  // Naive - launch a single thread
-  add_kernel<<<1, 1>>>(d_x, d_y, n);
-  
-  // Wait for the GPU to finish
-  cudaDeviceSynchronize();
+  // Call the low-level implementation
+  add_arr_impl(n, d_x, d_y);
 
   // Copy result array d_y back to CPU y
   cudaMemcpy(y, d_y, n * sizeof(float), cudaMemcpyDeviceToHost);
@@ -34,5 +38,4 @@ void add_arr(int n, float* x, float* y) {
   // Free GPU memory
   cudaFree(d_x);
   cudaFree(d_y);
-
 }

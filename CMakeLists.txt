@@ -6,6 +6,10 @@ set(CMAKE_CXX_EXTENSIONS Off)
 
 project(Hello LANGUAGES CXX)
 
+# Include custom CMake modules
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(CUDATools)
+
 # Handle CUDA support
 option(WITH_CUDA "Build with CUDA support" OFF)
 if(WITH_CUDA)
